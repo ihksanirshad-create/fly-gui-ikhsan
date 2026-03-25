@@ -1,0 +1,58 @@
+-- Fly GUI Ikhsan Style (Simple)
+
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = char:WaitForChild("HumanoidRootPart")
+
+-- GUI
+local screenGui = Instance.new("ScreenGui", game.CoreGui)
+local button = Instance.new("TextButton", screenGui)
+
+button.Size = UDim2.new(0, 120, 0, 40)
+button.Position = UDim2.new(0, 20, 0, 200)
+button.Text = "FLY: OFF"
+button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+button.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- Fly variables
+local flying = false
+local speed = 50
+local bodyGyro, bodyVelocity
+
+-- Function Fly
+local function startFly()
+    flying = true
+
+    bodyGyro = Instance.new("BodyGyro", humanoidRootPart)
+    bodyGyro.P = 9e4
+    bodyGyro.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+    bodyGyro.cframe = humanoidRootPart.CFrame
+
+    bodyVelocity = Instance.new("BodyVelocity", humanoidRootPart)
+    bodyVelocity.velocity = Vector3.new(0,0,0)
+    bodyVelocity.maxForce = Vector3.new(9e9, 9e9, 9e9)
+
+    game:GetService("RunService").RenderStepped:Connect(function()
+        if flying then
+            bodyGyro.CFrame = workspace.CurrentCamera.CFrame
+            bodyVelocity.velocity = workspace.CurrentCamera.CFrame.LookVector * speed
+        end
+    end)
+end
+
+local function stopFly()
+    flying = false
+    if bodyGyro then bodyGyro:Destroy() end
+    if bodyVelocity then bodyVelocity:Destroy() end
+end
+
+-- Toggle Button
+button.MouseButton1Click:Connect(function()
+    if flying then
+        stopFly()
+        button.Text = "FLY: OFF"
+    else
+        startFly()
+        button.Text = "FLY: ON"
+    end
+end)
